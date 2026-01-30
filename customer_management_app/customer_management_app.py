@@ -64,37 +64,41 @@ class State(rx.State):
 
 
 def index() -> rx.Component:
-    # Welcome Page (Index)
-    return rx.container(
+    return rx.box(
         rx.color_mode.button(position="top-right"),
         rx.vstack(
+            # Header
             rx.heading(
-                "Customer Management", size="8", weight="bold", margin_bottom="2rem"
+                "Customer Management",
+                size="8",
+                weight="bold",
+                margin_bottom="2rem",
             ),
+            # Add Customer Section
             rx.card(
                 rx.vstack(
-                    rx.heading("+ Add New Customer", size="5", weight="medium"),
+                    rx.heading("➕ Add New Customer", size="5", weight="medium"),  # noqa: RUF001
                     rx.grid(
                         rx.input(
-                            placeholder="Name ",
+                            placeholder="Name *",
                             value=State.name,
                             on_change=State.set_name,  # ty:ignore[unresolved-attribute]
                             size="3",
                         ),
                         rx.input(
-                            placeholder="Email ",
+                            placeholder="Email *",
                             value=State.email,
                             on_change=State.set_email,  # ty:ignore[unresolved-attribute]
                             size="3",
                         ),
                         rx.input(
-                            placeholder="Phone ",
+                            placeholder="Phone",
                             value=State.phone,
                             on_change=State.set_phone,  # ty:ignore[unresolved-attribute]
                             size="3",
                         ),
                         rx.input(
-                            placeholder="Address ",
+                            placeholder="Address",
                             value=State.address,
                             on_change=State.set_address,  # ty:ignore[unresolved-attribute]
                             size="3",
@@ -109,7 +113,7 @@ def index() -> rx.Component:
                         size="3",
                         variant="solid",
                         color_scheme="blue",
-                        witdth="auto",
+                        width="auto",
                     ),
                     spacing="4",
                     width="100%",
@@ -117,13 +121,90 @@ def index() -> rx.Component:
                 size="3",
                 width="100%",
             ),
+            # Spreadsheet Table
+            rx.card(
+                rx.vstack(
+                    rx.heading(
+                        f"📊 Customer List ({State.customers.length()} total)",  # ty:ignore[unresolved-attribute]
+                        size="5",
+                        weight="medium",
+                    ),
+                    rx.box(
+                        rx.table.root(
+                            rx.table.header(
+                                rx.table.row(
+                                    rx.table.column_header_cell("ID", width="80px"),
+                                    rx.table.column_header_cell("Name"),
+                                    rx.table.column_header_cell("Email"),
+                                    rx.table.column_header_cell("Phone"),
+                                    rx.table.column_header_cell("Address"),
+                                    rx.table.column_header_cell(
+                                        "Actions", width="120px"
+                                    ),
+                                ),
+                            ),
+                            rx.table.body(
+                                rx.foreach(
+                                    State.customers,
+                                    lambda customer, index: rx.table.row(
+                                        rx.table.cell(
+                                            rx.badge(
+                                                customer.id,
+                                                color_scheme="gray",
+                                                variant="soft",
+                                            ),
+                                        ),
+                                        rx.table.cell(
+                                            rx.text(customer.name, weight="medium"),
+                                        ),
+                                        rx.table.cell(
+                                            rx.text(customer.email),
+                                        ),
+                                        rx.table.cell(
+                                            rx.text(customer.phone),
+                                        ),
+                                        rx.table.cell(
+                                            rx.text(customer.address),
+                                        ),
+                                        rx.table.cell(
+                                            rx.button(
+                                                rx.icon("trash-2", size=16),
+                                                on_click=lambda: State.delete_customer(
+                                                    customer.id
+                                                ),  # ty:ignore[missing-argument]
+                                                size="2",
+                                                variant="soft",
+                                                color_scheme="red",
+                                            ),
+                                        ),
+                                        align="center",
+                                    ),
+                                ),
+                            ),
+                            variant="surface",
+                            size="3",
+                            width="100%",
+                        ),
+                        width="100%",
+                        overflow_x="auto",
+                    ),
+                    spacing="4",
+                    width="100%",
+                ),
+                size="3",
+                width="100%",
+            ),
+            spacing="6",
             width="100%",
-            display="flex",
-            justify_content="center",
-            min_height="100vh",
-            background="var(--gray-1)",
-            on_mount=State.load_customers,
+            max_width="1400px",
+            padding="2rem",
         ),
+        width="100%",
+        display="flex",
+        justify_content="center",
+        min_height="100vh",
+        background="var(--gray-1)",
+        on_mount=State.load_customers,
     )
 
 
