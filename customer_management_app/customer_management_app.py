@@ -6,6 +6,8 @@ from rxconfig import config
 
 
 class Customer(rx.Model, table=True):  # ty:ignore[unsupported-base]
+    """The customer model."""
+
     name: str
     email: str
     phone: str
@@ -14,6 +16,53 @@ class Customer(rx.Model, table=True):  # ty:ignore[unsupported-base]
 
 class State(rx.State):
     """The app state."""
+
+    # Form fields
+    name: str = ""
+    email: str = ""
+    phone: str = ""
+    address: str = ""
+
+    customers: list[Customer] = []  # noqa: RUF012
+
+    def load_customers(self) -> None:
+        """Load all customers from the database."""
+        with rx.session() as session:
+            self.customers = session.exec(Customer.select()).all()
+
+    def add_customer(self) -> None:
+        """Add a new customer to the database."""
+        if self.name and self.email:
+            with rx.session() as session:
+                customer = Customer(
+                    name=self.name,
+                    email=self.email,
+                    phone=self.phone,
+                    address=self.address,
+                )
+
+                session.add(customer)
+                session.commit()
+
+            # Clear form fields
+            self.name = ""
+            self.email = ""
+            self.phone = ""
+            self.address = ""
+
+            # Reload customers
+            self.load_customers()
+
+    def delete_customer(self, customer_id: int) -> None:
+        """Delete a customer from the database."""
+        with rx.session() as session:
+            customer = session.get(Customer, customer_id)
+            if customer:
+                session.delete(customer)
+                session.commit()
+
+        # Reload customers
+        self.load_customers()
 
 
 def index() -> rx.Component:
