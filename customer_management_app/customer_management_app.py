@@ -2,8 +2,6 @@
 
 import reflex as rx
 
-from rxconfig import config
-
 
 class Customer(rx.Model, table=True):  # ty:ignore[unsupported-base]
     """The customer model."""
@@ -70,20 +68,61 @@ def index() -> rx.Component:
     return rx.container(
         rx.color_mode.button(position="top-right"),
         rx.vstack(
-            rx.heading("Welcome to Reflex!", size="9"),
-            rx.text(
-                "Get started by editing ",
-                rx.code(f"{config.app_name}/{config.app_name}.py"),
-                size="5",
+            rx.heading(
+                "Customer Management", size="8", weight="bold", margin_bottom="2rem"
             ),
-            rx.link(
-                rx.button("Check out our docs!"),
-                href="https://reflex.dev/docs/getting-started/introduction/",
-                is_external=True,
+            rx.card(
+                rx.vstack(
+                    rx.heading("+ Add New Customer", size="5", weight="medium"),
+                    rx.grid(
+                        rx.input(
+                            placeholder="Name ",
+                            value=State.name,
+                            on_change=State.set_name,  # ty:ignore[unresolved-attribute]
+                            size="3",
+                        ),
+                        rx.input(
+                            placeholder="Email ",
+                            value=State.email,
+                            on_change=State.set_email,  # ty:ignore[unresolved-attribute]
+                            size="3",
+                        ),
+                        rx.input(
+                            placeholder="Phone ",
+                            value=State.phone,
+                            on_change=State.set_phone,  # ty:ignore[unresolved-attribute]
+                            size="3",
+                        ),
+                        rx.input(
+                            placeholder="Address ",
+                            value=State.address,
+                            on_change=State.set_address,  # ty:ignore[unresolved-attribute]
+                            size="3",
+                        ),
+                        columns="4",
+                        spacing="4",
+                        width="100%",
+                    ),
+                    rx.button(
+                        "Add Customer",
+                        on_click=State.add_customer,
+                        size="3",
+                        variant="solid",
+                        color_scheme="blue",
+                        witdth="auto",
+                    ),
+                    spacing="4",
+                    width="100%",
+                ),
+                size="3",
+                width="100%",
             ),
-            spacing="5",
-            justify="center",
-            min_height="85vh",
+            width="100%",
+            display="flex",
+            justify_content="center",
+            min_height="100vh",
+            background="var(--gray-1)",
+            on_mount=State.load_customers,
         ),
     )
 
