@@ -5,6 +5,13 @@ import reflex as rx
 from rxconfig import config
 
 
+class Customer(rx.Model, table=True):  # ty:ignore[unsupported-base]
+    name: str
+    email: str
+    phone: str
+    address: str
+
+
 class State(rx.State):
     """The app state."""
 
